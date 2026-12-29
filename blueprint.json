@@ -1,0 +1,12 @@
+{
+  "steps": [
+    { "step": "activateTheme", "themeFolderName": "soli3" },
+    {
+      "step": "setSiteOptions",
+      "options": {
+        "blogname": "Soli3",
+        "blogdescription": "Da origem à transformação"
+      }
+    }
+  ]
+}
