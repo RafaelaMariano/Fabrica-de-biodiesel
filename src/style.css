@@ -4,15 +4,10 @@
 @import "lenis/dist/lenis.css";
 
 @font-face {
-  font-family: DM;
-  src: url("@fontsource-variable/dm-sans/files/dm-sans-latin-wght-normal.woff2");
+  font-family: Montserrat;
+  src: url("@fontsource-variable/montserrat/files/montserrat-latin-wght-normal.woff2")
+    format("woff2");
   font-weight: 100 900;
-  font-display: swap;
-}
-@font-face {
-  font-family: Instrument;
-  src: url("@fontsource/instrument-serif/files/instrument-serif-latin-400-italic.woff2");
-  font-style: italic;
   font-display: swap;
 }
 @theme {
@@ -20,7 +15,7 @@
   --color-ink: #0f1718;
   --color-petrol: #005e63;
   --color-gold: #e8c675;
-  --font-sans: DM, Arial, sans-serif;
+  --font-sans: Montserrat, Arial, sans-serif;
 }
 :root {
   --edge: 5vw;
@@ -84,7 +79,8 @@ a {
   margin-left: auto;
 }
 #futuro .soli-original .custom-logo {
-  width: clamp(108px, 13vw, 186px);
+  width: clamp(82px, 8vw, 128px);
+  filter: brightness(0) invert(1);
 }
 footer .soli-original {
   width: fit-content;
@@ -127,7 +123,8 @@ footer .soli-original {
   color: var(--color-paper);
 }
 #menu {
-  background: #043739;
+  counter-reset: navigation;
+  background: #013e41;
   display: flex;
   flex-direction: column;
   position: fixed;
@@ -146,9 +143,12 @@ footer .soli-original {
   visibility: visible;
 }
 #menu a {
-  display: block;
+  font-weight: 340;
+  display: flex;
+  align-items: baseline;
+  gap: 3vw;
   width: fit-content;
-  font-size: clamp(28px, min(7vw, 8vh), 110px);
+  font-size: clamp(21px, min(6vw, 7.35svh), 106px);
   line-height: 1.28;
   letter-spacing: -0.055em;
   transition: 0.3s;
@@ -190,16 +190,17 @@ body:not(.open):has(.hero.playing[data-immersed]) .bar .toggle {
   text-shadow: none;
 }
 .pin-spacer:has(> .hero.playing) {
-  background:var(--color-paper);
+  background: var(--color-paper);
 }
 .union.receiving {
   margin-top: min(-340px, -100svh);
-  min-height: max(340px,100svh);
+  min-height: max(340px, 100svh);
   z-index: 2;
   visibility: hidden;
 }
-.hero.playing::before, .hero.playing .cinema-shade {
-  opacity:var(--scene-shade,1);
+.hero.playing::before,
+.hero.playing .cinema-shade {
+  opacity: var(--scene-shade, 1);
 }
 .film-status {
   position: absolute;
@@ -228,10 +229,20 @@ body:not(.open):has(.hero.playing[data-immersed]) .bar .toggle {
   z-index: 1;
   pointer-events: none;
   background:
-    radial-gradient(ellipse 135px 118px at calc(var(--edge) + 23px) 66px, #fff6df73, transparent),
-    radial-gradient(ellipse 173px 100px at calc(100% - var(--edge) - 42px) 56px, var(--menu-light, #03121161), transparent);
+    radial-gradient(
+      ellipse 135px 118px at calc(var(--edge) + 23px) 66px,
+      #fff6df73,
+      transparent
+    ),
+    radial-gradient(
+      ellipse 173px 100px at calc(100% - var(--edge) - 42px) 56px,
+      var(--menu-light, #03121161),
+      transparent
+    );
 }
-.hero[data-start] { --menu-light: #fff5df59; }
+.hero[data-start] {
+  --menu-light: #fff5df59;
+}
 .cinema-shade {
   background:
     linear-gradient(0deg, rgba(2, 19, 19, 0.84), transparent 29%),
@@ -252,7 +263,9 @@ body:not(.open):has(.hero.playing[data-immersed]) .bar .toggle {
   height: fit-content;
   margin-block: auto;
   left: var(--edge);
-  text-shadow: 0 2px 18px #07161757, 0 1px 3px #07161724;
+  text-shadow:
+    0 2px 18px #07161757,
+    0 1px 3px #07161724;
 }
 .film-label {
   display: flex;
@@ -271,20 +284,19 @@ body:not(.open):has(.hero.playing[data-immersed]) .bar .toggle {
   background: var(--color-gold);
 }
 .hero h1 {
-  font-size: min(8.15vw, calc(10vw - 3.8svh), 16svh);
+  font-size: min(7.25vw, calc(9.5vw - 3.8svh), 15svh);
   line-height: 0.92;
   letter-spacing: -0.076em;
-  font-weight: 390;
+  font-weight: 320;
 }
 .hero h1 span {
   display: block;
 }
 .hero em {
-  font-family: Instrument, serif;
-  font-size: 1.13em;
-  font-weight: 400;
+  font-style: normal;
+  font-weight: 500;
   color: #ffda8d;
-  letter-spacing: -0.037em;
+  letter-spacing: -0.068em;
 }
 .film-copy {
   max-width: 8em;
@@ -362,7 +374,7 @@ body:not(.open):has(.hero.playing[data-start]) .bar .toggle {
     font-size: min(11vw, 7svh);
   }
   .hero h1 {
-    font-size: min(16.8vw, 10svh);
+    font-size: min(14.2vw, 9.4svh);
   }
   .film-label {
     margin-bottom: 1.7vh;
@@ -465,14 +477,15 @@ body:not(.open):has(.hero.playing[data-start]) .bar .toggle {
 }
 h2,
 .page-content h1 {
-  font-size: clamp(52px, 8.2vw, 175px);
+  font-weight: 335;
+  font-size: clamp(40px, 7.9vw, 168px);
   letter-spacing: -0.07em;
   line-height: 0.97;
   max-width: 11em;
   text-wrap: balance;
 }
 .union h2 {
-  max-width: 7em;
+  max-width: 7.4em;
 }
 .intro {
   max-width: 26em;
@@ -485,7 +498,7 @@ h2,
   margin-top: 5vw;
   scroll-margin: 25vh;
 }
-#intercooperacao svg {
+#intercooperacao > svg {
   margin-left: 30%;
   width: 80%;
 }
@@ -537,28 +550,12 @@ h2,
 .macro {
   clip-path: circle(25% at 75% 40%);
 }
-#complexo {
-  align-items: center;
-}
-#complexo:after {
-  background:
-    linear-gradient(90deg, #031a1dd9, #031a1d22),
-    linear-gradient(transparent 45%, #031a1dd9);
-}
-#complexo h2 {
-  font-size: clamp(48px, 7vw, 145px);
-}
-#complexo dl,
 .foot-grid {
   display: flex;
   justify-content: space-between;
   gap: 32px;
   flex-wrap: wrap;
 }
-#complexo dl {
-  margin-top: 12vh;
-}
-#complexo dt,
 footer h3 {
   color: var(--color-gold);
   margin-bottom: 10px;
@@ -566,64 +563,6 @@ footer h3 {
 #complexo video {
   max-height: 40vh;
   margin-top: 32px;
-}
-#produtos {
-  min-height: 100svh;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 6vw;
-  background: #081818;
-}
-#produtos h2 {
-  font-size: clamp(42px, 5.8vw, 130px);
-  max-width: 7.6em;
-}
-#produtos ol {
-  width: 32%;
-  text-shadow: 0 1px 8px #031211;
-}
-#produtos li {
-  margin: 1.5rem 0;
-}
-#produtos h3 {
-  font-size: clamp(28px, 3vw, 70px);
-  line-height: 1.05;
-  letter-spacing: -0.05em;
-}
-#produtos li p:not(:empty) {
-  margin-top: 0.65rem;
-}
-.liquid img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  opacity: 0.65;
-  mix-blend-mode: screen;
-}
-.liquid {
-  overflow: hidden;
-  position: absolute;
-  left: 48%;
-  top: 48%;
-  translate: -50% -50%;
-  width: min(40vw, 64vh);
-  aspect-ratio: 1;
-  border-radius: 60% 40% 64% 36%;
-  background: radial-gradient(
-    ellipse at 25% 15%,
-    #fff2c3,
-    #c2831e 7%,
-    #422003 25%,
-    #160e06 55%,
-    #bc7315 73%,
-    #ffe788 78%
-  );
-  box-shadow:
-    inset 3px 4px 10px #ffdf92,
-    inset -10px -10px 28px #844405,
-    0 0 90px #b987221a;
-  opacity: 0.76;
 }
 .impact {
   margin-top: 7vw;
@@ -636,7 +575,7 @@ footer h3 {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  border-radius: 50% 50% 0 0;
+  aspect-ratio: 5/4;
 }
 .impact dl > div {
   padding: 24px 0;
@@ -654,14 +593,15 @@ footer h3 {
   vertical-align: middle;
 }
 #futuro {
-  text-align: center;
+  text-align: left;
   align-items: center;
 }
 #futuro:after {
-  background: #001f22a6;
+  background: linear-gradient(90deg, #001f22d9, #041e22aa 50%, #021b1e3d);
 }
 #futuro h2 {
-  margin: 3rem auto;
+  margin: 2rem 0 4rem;
+  max-width: 9.6em;
 }
 footer,
 .page-content {
@@ -718,31 +658,14 @@ footer a {
   .partners {
     width: 34%;
   }
-  #intercooperacao svg {
+  #intercooperacao > svg {
     width: 63%;
     margin-left: 37%;
     height: 50vw;
   }
-  #complexo dl,
-  .foot-grid,
-  #produtos {
+  .foot-grid {
     flex-direction: column;
     align-items: start;
-  }
-  #produtos {
-    justify-content: center;
-  }
-  #produtos ol {
-    width: auto;
-  }
-  #produtos h2 {
-    max-width: none;
-  }
-  .liquid {
-    left: 85%;
-    top: 64%;
-    width: 75vw;
-    opacity: 0.48;
   }
   .impact {
     grid-template-columns: 1fr;
@@ -756,5 +679,39 @@ footer a {
 @media (prefers-reduced-motion: reduce) {
   * {
     transition: none !important;
+  }
+}
+
+.rail-story {
+  position: absolute;
+  top: 50%;
+  left: var(--edge);
+  translate: 0 -50%;
+  visibility: hidden;
+  text-shadow: 0 2px 14px #06171699;
+}
+.rail-story h2 {
+  font-size: min(5.25vw, 12svh);
+  line-height: 1;
+  font-weight: 390;
+}
+.rail-story p:last-child {
+  margin-top: 3vh;
+  max-width: 34ch;
+  font-size: clamp(16px, 1.24vw, 23px);
+  line-height: 1.4;
+}
+@media (max-aspect-ratio: 1/1) {
+  .rail-story {
+    top: auto;
+    bottom: 9svh;
+    translate: none;
+  }
+  .rail-story h2 {
+    font-size: 10.5vw;
+  }
+  .rail-story p:last-child {
+    font-size: clamp(14px, 1.9svh, 18px);
+    max-width: min(34ch, 86vw);
   }
 }

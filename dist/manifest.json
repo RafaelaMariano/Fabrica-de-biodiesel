@@ -1,32 +1,74 @@
 {
-  "node_modules/@fontsource-variable/dm-sans/files/dm-sans-latin-wght-normal.woff2": {
-    "file": "assets/dm-sans-latin-wght-normal-DZLx6dj7.woff2",
-    "src": "node_modules/@fontsource-variable/dm-sans/files/dm-sans-latin-wght-normal.woff2"
+  "_GLTFLoader-vyZmwGkX.js": {
+    "file": "assets/GLTFLoader-vyZmwGkX.js",
+    "name": "GLTFLoader",
+    "imports": [
+      "_three.module-CO6YJhIp.js"
+    ]
   },
-  "node_modules/@fontsource/instrument-serif/files/instrument-serif-latin-400-italic.woff2": {
-    "file": "assets/instrument-serif-latin-400-italic-CuPPmNT2.woff2",
-    "src": "node_modules/@fontsource/instrument-serif/files/instrument-serif-latin-400-italic.woff2"
+  "_stage-CmU4pfcB.js": {
+    "file": "assets/stage-CmU4pfcB.js",
+    "name": "stage",
+    "imports": [
+      "_three.module-CO6YJhIp.js"
+    ]
+  },
+  "_three.module-CO6YJhIp.js": {
+    "file": "assets/three.module-CO6YJhIp.js",
+    "name": "three.module"
+  },
+  "node_modules/@fontsource-variable/montserrat/files/montserrat-latin-wght-normal.woff2": {
+    "file": "assets/montserrat-latin-wght-normal-B5d5yhrU.woff2",
+    "src": "node_modules/@fontsource-variable/montserrat/files/montserrat-latin-wght-normal.woff2"
+  },
+  "src/derivatives.js": {
+    "file": "assets/derivatives-Dm_LMbAq.js",
+    "name": "derivatives",
+    "src": "src/derivatives.js",
+    "isDynamicEntry": true,
+    "imports": [
+      "_stage-CmU4pfcB.js",
+      "_three.module-CO6YJhIp.js"
+    ]
   },
   "src/film.js": {
-    "file": "assets/film-FtVb7ScE.js",
+    "file": "assets/film-Drnf57B1.js",
     "name": "film",
     "src": "src/film.js",
-    "isDynamicEntry": true
+    "isDynamicEntry": true,
+    "imports": [
+      "src/main.js",
+      "_three.module-CO6YJhIp.js",
+      "_GLTFLoader-vyZmwGkX.js"
+    ]
   },
   "src/main.js": {
-    "file": "assets/main-Yyi-wLTN.js",
+    "file": "assets/main-BDZIAAAf.js",
     "name": "main",
     "src": "src/main.js",
     "isEntry": true,
     "dynamicImports": [
-      "src/film.js"
+      "src/film.js",
+      "src/derivatives.js",
+      "src/site-map.js"
     ],
     "css": [
-      "assets/main-CcSVRiWs.css"
+      "assets/main-Cgr3nHUH.css"
     ],
     "assets": [
-      "assets/dm-sans-latin-wght-normal-DZLx6dj7.woff2",
-      "assets/instrument-serif-latin-400-italic-CuPPmNT2.woff2"
+      "assets/montserrat-latin-wght-normal-B5d5yhrU.woff2"
+    ]
+  },
+  "src/site-map.js": {
+    "file": "assets/site-map-DZJNb_D6.js",
+    "name": "site-map",
+    "src": "src/site-map.js",
+    "isDynamicEntry": true,
+    "imports": [
+      "src/main.js",
+      "_GLTFLoader-vyZmwGkX.js",
+      "_three.module-CO6YJhIp.js",
+      "_stage-CmU4pfcB.js"
     ]
   }
 }

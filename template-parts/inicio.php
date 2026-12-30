@@ -11,7 +11,13 @@
         <?php if ($key === 'abertura') continue; ?>
         <p class="film-copy" data-cue="<?php echo esc_attr($key); ?>" aria-hidden="true"><?php soli_text($key); ?></p>
     <?php endforeach; ?>
-    <p class="sr-only">A soja é carregada no campo e segue por estrada até o complexo industrial. Após o recebimento e o processamento, o óleo extraído dos grãos é transformado em biodiesel.</p>
+    <?php foreach ($film['stages'] as $stage): ?>
+        <p class="stage-copy" data-stage="<?php echo esc_attr($stage[3]); ?>" aria-hidden="true">
+            <span>Visualização conceitual</span><?php soli_text($stage[3]); ?>
+        </p>
+    <?php endforeach; ?>
+    <p class="sr-only">A soja é carregada no campo e segue por estrada até o complexo industrial. Após o recebimento e o processamento, o óleo extraído dos grãos é transformado em biodiesel. Na visualização conceitual, uma tubulação leva o combustível até os vagões-tanque para a partida do trem.</p>
+    <?php get_template_part('template-parts/expansao'); ?>
     <div class="hero-foot flex items-center justify-between">
         <div class="count flex items-center" aria-hidden="true">
             <b>01</b><i></i><span><?php echo esc_html(sprintf('%02d', count($film['shots']))); ?></span>

@@ -20,8 +20,7 @@ for (const name of ["logo.png", "logo-cotrijal.svg", "logo-cotripal.webp", "bg_l
   files["soli3/src/" + name] = readFileSync("src/" + name);
 }
 for (const font of [
-  "@fontsource-variable/dm-sans",
-  "@fontsource/instrument-serif",
+  "@fontsource-variable/montserrat",
 ]) {
   files["soli3/licenses/" + font.split("/")[1] + ".txt"] = readFileSync(
     "node_modules/" + font + "/LICENSE",

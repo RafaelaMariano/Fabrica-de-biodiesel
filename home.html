@@ -6,7 +6,7 @@
 </header>
 <nav id="menu" aria-label="Principal" data-lenis-prevent><a href="#inicio">Início</a><a href="#sobre">Sobre a Soli3</a><a href="#intercooperacao">Intercooperação</a><a href="#complexo">Complexo industrial</a><a href="#produtos">Produtos</a><a href="#sustentabilidade">Sustentabilidade</a><a href="#contato">Contato</a></nav>
 <main id="conteudo">
-<section id="inicio" class="hero" data-start data-film="{&quot;base&quot;:&quot;/media/3d/&quot;,&quot;screens&quot;:6.5,&quot;drainScreens&quot;:2.4,&quot;shots&quot;:[[0,&quot;Carregamento&quot;],[0.195,&quot;Transporte&quot;],[0.46,&quot;Complexo&quot;],[0.642,&quot;Descarga&quot;],[0.81,&quot;Transforma\u00e7\u00e3o&quot;]],&quot;cues&quot;:{&quot;abertura&quot;:[0,0.118],&quot;viagem&quot;:[0.212,0.355],&quot;chegada&quot;:[0.49,0.636],&quot;processo&quot;:[0.819,0.907],&quot;energia&quot;:[0.91,1]}}">
+<section id="inicio" class="hero" data-start data-film="{&quot;base&quot;:&quot;/media/3d/&quot;,&quot;screens&quot;:6.5,&quot;factoryScreens&quot;:7.5,&quot;drainScreens&quot;:4.3,&quot;railScreens&quot;:4.8,&quot;shots&quot;:[[0,&quot;Carregamento&quot;],[0.195,&quot;Transporte&quot;],[0.46,&quot;Complexo&quot;],[0.642,&quot;Descarga&quot;],[0.84,&quot;Transforma\u00e7\u00e3o&quot;]],&quot;cues&quot;:{&quot;abertura&quot;:[0,0.118],&quot;viagem&quot;:[0.212,0.355],&quot;chegada&quot;:[0.49,0.636]},&quot;stages&quot;:[[&quot;factory&quot;,0.045,0.236,&quot;recepcao&quot;],[&quot;factory&quot;,0.242,0.408,&quot;preparo&quot;],[&quot;factory&quot;,0.413,0.516,&quot;processo&quot;],[&quot;factory&quot;,0.518,0.609,&quot;circulacao&quot;],[&quot;factory&quot;,0.612,0.698,&quot;energia&quot;],[&quot;factory&quot;,0.701,0.795,&quot;separacao&quot;],[&quot;factory&quot;,0.799,1,&quot;reserva&quot;],[&quot;transfer&quot;,0.015,0.63,&quot;transferencia&quot;],[&quot;transfer&quot;,0.65,0.998,&quot;abastecimento&quot;]]}">
     <p class="film-status" role="status">Versão sem animação</p>
     <canvas class="film" aria-hidden="true"></canvas>
     <div class="cinema-shade"></div>
@@ -16,9 +16,30 @@
     </div>
                             <p class="film-copy" data-cue="viagem" aria-hidden="true">A soja pega a estrada.</p>
                     <p class="film-copy" data-cue="chegada" aria-hidden="true">Do caminhão aos silos.</p>
-                    <p class="film-copy" data-cue="processo" aria-hidden="true">Do grão, extraímos o óleo.</p>
-                    <p class="film-copy" data-cue="energia" aria-hidden="true">O óleo se transforma em biodiesel.</p>
-        <p class="sr-only">A soja é carregada no campo e segue por estrada até o complexo industrial. Após o recebimento e o processamento, o óleo extraído dos grãos é transformado em biodiesel.</p>
+                <p class="stage-copy" data-stage="recepcao" aria-hidden="true">
+            <span>Visualização conceitual</span>Da moega, a soja segue para o processamento.        </p>
+            <p class="stage-copy" data-stage="preparo" aria-hidden="true">
+            <span>Visualização conceitual</span>Os rolos quebram os grãos e os transformam em flocos.        </p>
+            <p class="stage-copy" data-stage="processo" aria-hidden="true">
+            <span>Visualização conceitual</span>Do grão, extraímos o óleo.        </p>
+            <p class="stage-copy" data-stage="circulacao" aria-hidden="true">
+            <span>Visualização conceitual</span>O óleo passa pelo trocador de calor.        </p>
+            <p class="stage-copy" data-stage="energia" aria-hidden="true">
+            <span>Visualização conceitual</span>No reator, o óleo dá origem ao biodiesel.        </p>
+            <p class="stage-copy" data-stage="separacao" aria-hidden="true">
+            <span>Visualização conceitual</span>A centrifugação separa a glicerina do biodiesel.        </p>
+            <p class="stage-copy" data-stage="reserva" aria-hidden="true">
+            <span>Visualização conceitual</span>O biodiesel segue para o reservatório.        </p>
+            <p class="stage-copy" data-stage="transferencia" aria-hidden="true">
+            <span>Visualização conceitual</span>Do reservatório ao ponto de embarque.        </p>
+            <p class="stage-copy" data-stage="abastecimento" aria-hidden="true">
+            <span>Visualização conceitual</span>O biodiesel abastece os vagões-tanque.        </p>
+        <p class="sr-only">A soja é carregada no campo e segue por estrada até o complexo industrial. Após o recebimento e o processamento, o óleo extraído dos grãos é transformado em biodiesel. Na visualização conceitual, uma tubulação leva o combustível até os vagões-tanque para a partida do trem.</p>
+    <div class="rail-story" role="region" aria-labelledby="expansao">
+        <p class="film-label">03 / Logística ferroviária</p>
+        <h2 id="expansao">Expansão<br><em>em movimento.</em></h2>
+        <p>A integração ferroviária prevista no complexo industrial da Soli3 conecta a produção a novos destinos, ampliando as possibilidades de escoamento.</p>
+    </div>
     <div class="hero-foot flex items-center justify-between">
         <div class="count flex items-center" aria-hidden="true">
             <b>01</b><i></i><span>05</span>
@@ -37,10 +58,10 @@
     <p class="intro">A Soli3 nasce da união de três cooperativas. Juntas, elas conectam o cultivo da soja à transformação industrial.</p>
     <div id="intercooperacao">
         <svg viewBox="0 0 1000 260" preserveAspectRatio="none" fill="none" aria-hidden="true">
-                        <path pathLength="1" stroke="#005e63" stroke-width="3" d="M0 30 C420 30 375 230 580 130 S800 130 1000 130"/>
-                        <path pathLength="1" stroke="#ad9032" stroke-width="3" d="M0 130 C420 130 375 130 580 130 S800 130 1000 130"/>
-                        <path pathLength="1" stroke="#0a8889" stroke-width="3" d="M0 230 C420 230 375 30 580 130 S800 130 1000 130"/>
-                    </svg>
+            <path pathLength="1" stroke="#005e63" stroke-width="3" d="M0 30 C410 30 375 230 580 130 S800 130 1000 130"/>
+            <path pathLength="1" stroke="#ad9032" stroke-width="3" d="M0 130 H1000"/>
+            <path pathLength="1" stroke="#0a8889" stroke-width="3" d="M0 230 C410 230 375 30 580 130 S800 130 1000 130"/>
+        </svg>
         <div class="partners"><p><img loading="lazy" src="/src/logo-cotrijal.svg" alt="Cotrijal"></p><p><img loading="lazy" src="/src/logo-cotripal.webp" alt="Cotripal"></p><p><img loading="lazy" src="/src/bg_logo_cotrisal.png" alt="Cotrisal"></p></div>
     </div>
 </section>
@@ -48,8 +69,24 @@
     <img alt="" class="back" loading="lazy" decoding="async" src="/media/campo.webp"><img alt="" class="macro" loading="lazy" decoding="async" src="/media/macro.webp">    <div><p class="label">03 / Origem</p><h2>A força que vem da terra.</h2></div>
 </section>
 <section id="complexo" class="scene">
-    <img alt="" class="back" loading="lazy" decoding="async" src="/media/industria.webp">    <div><p class="label">04 / Complexo industrial</p><h2>Uma nova dimensão para o agro.</h2>
-    <dl>        <div><dt>Estrutura e tecnologia</dt><dd>A confirmar</dd></div>
+    <img alt="" class="back" loading="lazy" decoding="async" src="/media/industria.webp">    <div class="site-title"><p class="label">04 / Complexo industrial</p><h2>Uma nova dimensão para o agro.</h2>
+    </div>
+    <div class="visit">
+        <div class="site-map" hidden>
+            <p class="tour-copy"></p>
+            <canvas tabindex="0" aria-label="Maquete do complexo. Use as setas para girar, mais e menos para o zoom e Home para voltar."></canvas>
+            <div class="pins"></div>
+            <div class="map-tools" role="group" aria-label="Explorar maquete">
+                <button type="button" data-action="left" aria-label="Girar à esquerda">↶</button>
+                <button type="button" data-action="right" aria-label="Girar à direita">↷</button>
+                <button type="button" data-action="out" aria-label="Afastar">−</button>
+                <button type="button" data-action="in" aria-label="Aproximar">+</button>
+                <button type="button" data-action="reset">Vista geral</button>
+            </div>
+            <p class="map-caption"><strong aria-live="polite">Arraste para girar</strong>Maquete ilustrativa, sem escala</p>
+        </div>
+    </div>
+    <div class="site-data"><dl>        <div><dt>Estrutura e tecnologia</dt><dd>A confirmar</dd></div>
             <div><dt>Capacidade produtiva</dt><dd>A confirmar</dd></div>
             <div><dt>Logística</dt><dd>A confirmar</dd></div>
     </dl>
@@ -57,7 +94,13 @@
 </section>
 <section id="produtos">
     <div class="liquid" aria-hidden="true"><img alt="" class="" loading="lazy" decoding="async" src="/media/oleo.webp"></div>
-    <div class="relative"><p class="label">05 / Transformação</p><h2>Da soja, novas possibilidades.</h2></div>
+    <canvas class="exhibit" aria-hidden="true"></canvas>
+    <div class="product-heading relative"><p class="label">05 / Transformação</p><h2>Da soja, novas possibilidades.</h2></div>
+    <div class="product-controls" hidden>
+        <button type="button" aria-label="Produto anterior">←</button>
+        <span aria-live="polite"></span>
+        <button type="button" aria-label="Próximo produto">→</button>
+    </div>
     <ol class="relative">        <li><h3>Biodiesel</h3><p></p></li>
             <li><h3>Óleo de soja</h3><p></p></li>
             <li><h3>Farelo de soja</h3><p></p></li>
@@ -82,10 +125,13 @@
 </main>
 <footer id="contato">
     <div class="partner-strip" role="group" aria-label="Cooperativas"><p><img loading="lazy" src="/src/logo-cotrijal.svg" alt="Cotrijal"></p><p><img loading="lazy" src="/src/logo-cotripal.webp" alt="Cotripal"></p><p><img loading="lazy" src="/src/bg_logo_cotrisal.png" alt="Cotrisal"></p></div>
+    <div class="contact-heading">
+        <h2>Contato</h2>
+            </div>
     <div class="foot-grid">
         <div><a class="custom-logo-link soli-original" href="#inicio" aria-label="Soli3 — Início"><img class="custom-logo" src="/src/logo.png" width="1254" height="1254" alt="Soli3"></a><p>Da origem à transformação.</p></div>
         <nav aria-label="Rodapé"><a href="#inicio">Início</a><a href="#sobre">Sobre a Soli3</a><a href="#intercooperacao">Intercooperação</a><a href="#complexo">Complexo industrial</a><a href="#produtos">Produtos</a><a href="#sustentabilidade">Sustentabilidade</a><a href="#contato">Contato</a></nav>
-        <div><h3>Contato</h3>
+        <div><h3>Soli3</h3>
         Contato a confirmar        <p></p>
                 </div>
     </div>

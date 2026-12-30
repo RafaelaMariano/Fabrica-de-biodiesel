@@ -1,0 +1,428 @@
+/* A maquete ocupa a mesma área reservada à foto de contingência. */
+#complexo {
+  display: block;
+  min-height: 100svh;
+  padding: var(--space) var(--edge) 6vw;
+  background: #0b2626;
+}
+#complexo:after {
+  background: linear-gradient(#051c1cd1, #07191b61, #051c1cec);
+}
+#complexo.has-model:after,
+#complexo.has-model > .back {
+  display: none;
+}
+#complexo .site-title {
+  display: grid;
+  grid-template-columns: 1fr 2fr;
+  align-items: start;
+}
+.site-title .label {
+  margin-top: 1em;
+}
+#complexo h2 {
+  font-size: clamp(42px, 5.65vw, 130px);
+}
+#complexo .site-map {
+  height: clamp(460px, 57vw, 83svh);
+  margin-block: 2rem;
+  background: radial-gradient(ellipse at 50% 47%, #18403d, transparent 68%);
+}
+.site-map canvas {
+  width: 100%;
+  height: 100%;
+  touch-action: pan-y;
+  cursor: grab;
+}
+.site-map canvas:active {
+  cursor: grabbing;
+}
+.site-map canvas:focus-visible {
+  outline: 2px solid #fce288;
+  outline-offset: 3px;
+}
+.map-tools,
+.product-controls {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+.map-tools,
+.map-caption {
+  position: absolute;
+  bottom: 0;
+}
+.map-tools {
+  right: 0;
+}
+.map-tools button,
+.product-controls button,
+.pins button {
+  min-width: 45px;
+  height: 45px;
+  border-radius: 50%;
+  border: 1px solid #fff7d780;
+  background: #0a2626db;
+  font-size: 22px;
+  transition:
+    background 0.25s,
+    color 0.25s;
+}
+.map-tools button:last-child {
+  border-radius: 25px;
+  font-size: 13px;
+  padding-inline: 18px;
+}
+.pins button {
+  position: absolute;
+  translate: -50% -50%;
+  min-width: 38px;
+  height: 38px;
+  font-size: 12px;
+  color: #fff7db;
+  border-color: #f8df8d;
+  box-shadow: 0 0 0 5px #efd07540;
+}
+.map-tools button:hover,
+.pins button:hover,
+.product-controls button:enabled:hover {
+  background: #fae4a3;
+  color: #052628;
+}
+.map-caption {
+  font-size: 12px;
+  line-height: 1.7;
+}
+.map-caption strong {
+  display: block;
+  font-size: 16px;
+  font-weight: 460;
+  color: #ffe5a0;
+}
+#complexo:not(.has-model) .site-data {
+  margin-top: 32svh;
+}
+#complexo.reserve-map:not(.has-model) .site-data {
+  margin-top: calc(clamp(460px, 57vw, 83svh) + 4rem);
+}
+@media (max-width: 760px) {
+  #complexo.reserve-map:not(.has-model) .site-data {
+    margin-top: calc(max(110vw, 420px) + 2rem);
+  }
+}
+.site-data dl {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 2rem;
+  border-top: 1px solid #ffffff40;
+  padding-top: 2rem;
+}
+.site-data dt {
+  color: #d4dcd7;
+  margin-bottom: 0.55rem;
+  font-size: 14px;
+}
+.site-data dd {
+  font-size: clamp(18px, 1.8vw, 35px);
+  font-weight: 360;
+  letter-spacing: -0.03em;
+}
+
+/* Sem JS ou sem altura para fixação, todos os produtos ficam disponíveis. */
+#produtos {
+  background: #0c1718;
+  min-height: 100svh;
+  padding: var(--space) var(--edge);
+}
+#produtos h2 {
+  font-size: clamp(38px, 5vw, 115px);
+  max-width: 9em;
+}
+#produtos h3 {
+  font-size: clamp(32px, 5vw, 110px);
+  letter-spacing: -0.055em;
+  font-weight: 400;
+  line-height: 1.14;
+  color: #ffe4a2;
+}
+#produtos li {
+  padding-block: 1rem;
+}
+#produtos li p {
+  max-width: 36ch;
+  line-height: 1.55;
+}
+#produtos ol {
+  margin-top: 3rem;
+}
+.liquid,
+.exhibit {
+  position: absolute;
+  right: 0;
+  top: 0;
+  height: 100%;
+  width: 55%;
+  pointer-events: none;
+}
+.liquid img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0.62;
+  mask-image: linear-gradient(90deg, transparent, #000);
+}
+#produtos.rendered .liquid,
+.product-controls[hidden] {
+  display: none;
+}
+#produtos.gallery {
+  height: 100svh;
+  min-height: 0;
+  padding-block: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+.gallery .product-heading,
+.gallery .product-controls,
+.gallery ol {
+  width: 47%;
+}
+.gallery ol {
+  height: 29svh;
+}
+.gallery li {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  overflow: auto;
+}
+.product-controls {
+  margin-top: 6vh;
+  gap: 1.6rem;
+  font-size: 13px;
+  letter-spacing: 0.11em;
+  position: relative;
+  z-index: 1;
+}
+.product-controls button:disabled {
+  opacity: 0.42;
+}
+@media (max-width: 760px) {
+  #complexo .site-title,
+  .site-data dl {
+    display: block;
+  }
+  #complexo .site-map {
+    height: 110vw;
+    min-height: 420px;
+    margin-top: 0;
+  }
+  .site-map canvas {
+    height: calc(100% - 98px);
+  }
+  .pins {
+    position: absolute;
+    inset: 0 0 98px;
+    pointer-events: none;
+  }
+  .pins button {
+    pointer-events: auto;
+    min-width: 32px;
+    height: 32px;
+    font-size: 10px;
+  }
+  .map-tools {
+    left: 0;
+    right: auto;
+    gap: 5px;
+  }
+  .map-tools button {
+    min-width: 39px;
+    height: 39px;
+  }
+  .map-caption {
+    bottom: 55px;
+  }
+  .site-data dl > div {
+    margin-bottom: 1.5rem;
+  }
+  #produtos.gallery {
+    justify-content: space-between;
+    padding-top: 11svh;
+    padding-bottom: 4svh;
+  }
+  .gallery .product-heading,
+  .gallery .product-controls,
+  .gallery ol {
+    width: 100%;
+  }
+  #produtos h2 {
+    font-size: min(8.4vw, 5svh);
+    max-width: 12em;
+  }
+  .gallery .exhibit,
+  .gallery .liquid {
+    width: 100%;
+    height: 41%;
+    top: 32%;
+  }
+  .gallery .liquid img {
+    mask-image: radial-gradient(#000, transparent 66%);
+  }
+  .gallery .product-controls {
+    margin-top: auto;
+    justify-content: center;
+  }
+  #produtos.gallery ol {
+    margin-top: 0.7rem;
+    height: 16svh;
+    text-align: center;
+  }
+  #produtos li p {
+    font-size: 14px;
+    margin: auto;
+  }
+  #produtos h3 {
+    font-size: 8vw;
+  }
+  .gallery li {
+    padding-block: 0.3rem;
+  }
+}
+.gallery .exhibit {
+  background: radial-gradient(ellipse at center, #75522d42, transparent 68%);
+}
+.gallery ol {
+  overflow: hidden;
+}
+@media (max-height: 660px) and (min-width: 761px) {
+  .gallery .product-heading h2 {
+    font-size: 4.2vw;
+  }
+  .gallery .product-heading .label {
+    margin-bottom: 1.4rem;
+  }
+  .gallery .product-controls {
+    margin-top: 3vh;
+  }
+}
+/* Legendas em primeiro plano, fora do centro óptico. */
+.stage-copy {
+  position: absolute;
+  z-index: 3;
+  bottom: 9svh;
+  left: var(--edge);
+  visibility: hidden;
+  width: min(19em, 84vw);
+  text-wrap: balance;
+  pointer-events: none;
+  font-size: clamp(22px, 2.55vw, 56px);
+  letter-spacing: -0.04em;
+  line-height: 1.14;
+  text-shadow: 0 1px 6px #061415;
+}
+.stage-copy span {
+  display: block;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.17em;
+  margin-bottom: 1.2em;
+  color: #ffdf9d;
+  font-weight: 550;
+}
+.stage-copy:before {
+  content: "";
+  position: absolute;
+  inset: -120% -65% -130%;
+  z-index: -1;
+  background: radial-gradient(ellipse at 40% 56%, #051411e6, transparent 69%);
+}
+/* A reserva precede o carregamento do GLB para não deslocar Produtos. */
+#complexo.guided {
+  overflow: clip;
+}
+#complexo.guided .visit {
+  height: 570svh;
+  width: 100vw;
+  margin-inline: calc(-1 * var(--edge));
+}
+#complexo.guided .site-map {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  min-height: 0;
+  margin: 0;
+}
+#complexo.guided .map-tools {
+  right: var(--edge);
+  bottom: 4svh;
+}
+#complexo.guided .map-caption {
+  left: var(--edge);
+  bottom: 4svh;
+}
+#complexo.guided .site-data {
+  margin-top: 2rem;
+}
+.guided .site-map:before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(
+    #071f2080,
+    transparent 33%,
+    transparent 69%,
+    #071f20ed
+  );
+}
+.tour-copy {
+  position: absolute;
+  left: var(--edge);
+  top: 14svh;
+  z-index: 1;
+  pointer-events: none;
+  font-size: clamp(14px, 1.15vw, 22px);
+  max-width: min(25em, 78vw);
+  text-wrap: balance;
+  line-height: 1.48;
+  text-shadow:
+    0 1px 4px #02191a,
+    0 0 14px #02191a;
+}
+.tour-copy span {
+  display: block;
+  font-size: clamp(29px, 3.8vw, 78px);
+  letter-spacing: -0.055em;
+  line-height: 1.05;
+  margin-bottom: 0.34em;
+}
+@media (max-width: 760px) {
+  #complexo.guided .map-caption {
+    bottom: calc(4svh + 44px);
+  }
+  #complexo.guided .map-tools {
+    left: var(--edge);
+    right: auto;
+  }
+  #complexo.guided .site-map canvas {
+    height: 100%;
+  }
+  #complexo.guided .pins {
+    bottom: 0;
+  }
+}
+@media (max-height: 510px) {
+  .tour-copy {
+    top: 20svh;
+    font-size: 12px;
+    max-width: 32vw;
+  }
+  .tour-copy span {
+    font-size: 22px;
+  }
+  .map-caption strong {
+    display: none;
+  }
+}

@@ -1,3 +1,7 @@
+import { assets, motion, shots as keys } from "./scene-config";
+import { trainLine } from "./expansion";
+import { factory, receivingGrate } from "./factory";
+import { entry, unload, inside, transfer, railway, frameAt } from "./journey";
 import { textures, finishModels } from "./surfaces";
 import { lens } from "./lens";
 import * as T from "three";
@@ -5,48 +9,37 @@ import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { landscape } from "./landscape";
 import { processLine } from "./process";
 
-// Coordenadas relativas ao caminhão. No fim da viagem o eixo traseiro
-// estaciona sobre a moega, a 70 m da origem.
-const keys = [
-  // tempo, posição da câmera, ponto de interesse, abertura
-  [0, [17.1, 4.57, 20.35], [-4.72, 2.64, 0], 32.4],
-  [0.095, [7, 6.2, 14], [-2, 3.1, 0], 38],
-  [0.18, [-1, 8.1, 10], [-2, 2.85, 0], 42],
-  [0.25, [9, 3.4, 13], [1, 2.12, 0], 46],
-  [0.32, [11.35, 1.59, 9.25], [3.52, 1.85, 0], 47],
-  [0.405, [0, 2.32, 14], [0, 1.94, 0], 47],
-  [0.51, [-17, 7.76, 12], [2, 3.35, -2], 43],
-  [0.577, [-22, 14, 8], [3, 5.86, -5], 51],
-  [0.64, [-19, 6, 6], [-5, 2.56, 0], 47],
-  [0.71, [-14, 2.15, 4], [-8, 1.85, 0], 45],
-  [0.78, [-12, 1.14, 2.3], [-8.75, 1.25, 0], 41],
-  [0.835, [-13.6, 2.45, 0.75], [-14, 2.53, -5], 48],
-  [0.916, [-13.5, 3.6, -0.57], [-14.62, 2.38, -5], 40],
-  [1, [-14.28, 4.04, -2.85], [-14.43, 3.46, -5], 35],
-];
-// Tangentes em tempo de rolagem, inclusive para a distância focal.
-// Evita mudanças bruscas de velocidade entre trechos de durações diferentes.
-function sample(j, u, col, axis) {
-  const value = (k) => (axis === undefined ? keys[k][col] : keys[k][col][axis]);
-  const slope = (k) =>
-    k === 0 || k === keys.length - 1
-      ? 0
-      : (value(k + 1) - value(k - 1)) / (keys[k + 1][0] - keys[k - 1][0]);
-  const dt = keys[j + 1][0] - keys[j][0];
-  return (
-    T.MathUtils.lerp(value(j), value(j + 1), u * u * (3 - 2 * u)) +
-    dt * u * (1 - u) * ((1 - u) * slope(j) - u * slope(j + 1))
-  );
-}
-
 export async function createFilm(canvas, config, onLoss) {
   const loader = new GLTFLoader();
   const [vehicle, facility, maps] = await Promise.all([
-    loader.loadAsync(config.base + "graneleiro.glb"),
-    loader.loadAsync(config.base + "complexo.glb"),
+    loader.loadAsync(config.base + assets.truck),
+    loader.loadAsync(config.base + assets.factory),
     textures(config.base),
   ]);
   const truck = vehicle.scene.getObjectByName("Graneleiro");
+  // A chapa acompanha a caçamba em toda a descarga.
+  const logo = new T.TextureLoader().load(config.base + "../../src/logo.png");
+  logo.colorSpace = T.SRGBColorSpace;
+  const brand = new T.MeshBasicMaterial({ map: logo, alphaTest: 0.42 });
+  brand.onBeforeCompile = (s) => {
+    s.fragmentShader = s.fragmentShader.replace(
+      "#include <map_fragment>",
+      "#include <map_fragment>\n diffuseColor.rgb=vec3(.94);",
+    );
+  };
+  for (const side of [-1, 1]) {
+    const panel = new T.Mesh(new T.PlaneGeometry(2.1, 2.1), brand);
+    panel.position.set(6, 1.11, side * 1.38);
+    if (side < 0) panel.rotation.y = Math.PI;
+    truck.getObjectByName("Tipper").add(panel);
+    const door = new T.Mesh(
+      new T.PlaneGeometry(0.91, 0.91),
+      new T.MeshBasicMaterial({ map: logo, alphaTest: 0.45 }),
+    );
+    door.position.set(5.92, 1.89, side * 1.27);
+    if (side < 0) door.rotation.y = Math.PI;
+    truck.add(door);
+  }
   const wheels = [];
   truck.traverse((o) => {
     if (o.name.startsWith("Wheel_")) wheels.push(o);
@@ -98,10 +91,15 @@ export async function createFilm(canvas, config, onLoss) {
   facility.scene.updateMatrixWorld(true);
   foundations.forEach((node, i) => contact.setMatrixAt(i, node.matrixWorld));
   contact.position.y = 0.004;
-  scene.add(contact);
+  const road = new T.Group(),
+    plant = new T.Group();
+  road.add(truck, facility.scene, contact);
+  scene.add(road, plant, camera);
+  const grate = receivingGrate(scene);
+  plant.visible = false;
   const world = landscape(scene, renderer, maps);
   const optics = lens(renderer, camera, maps["sunset-log"]);
-  const process = processLine(scene, truck);
+  const process = processLine(road, truck);
   const shadow = new T.Mesh(
     new T.PlaneGeometry(19, 4.4),
     new T.ShaderMaterial({
@@ -123,8 +121,32 @@ export async function createFilm(canvas, config, onLoss) {
   shadow.rotation.x = -Math.PI / 2;
   shadow.position.set(-0.3, 0.021, 0);
   truck.add(shadow);
+  let railProgress = 0;
+  let updateRail, updatePlant;
+  let railRequested = false;
+
+  // O trem só é solicitado após 35% da viagem inicial.
+  async function loadRail() {
+    railRequested = true;
+    try {
+      const [hall, model] = await Promise.all(
+        [assets.hall, assets.rail].map((file) =>
+          loader.loadAsync(config.base + file),
+        ),
+      );
+      updatePlant = factory(plant, hall.scene, maps);
+      updateRail = trainLine(plant, model.scene, maps, logo);
+      canvas.dataset.rail = "ready";
+    } catch (error) {
+      observer.disconnect();
+      resizer.disconnect();
+      document.removeEventListener("visibilitychange", playback);
+      renderer.setAnimationLoop(null);
+      onLoss(error);
+    }
+  }
   let drain = 0,
-    t = 0,
+    position = 0,
     visible = true,
     clock = 0,
     previous = 0;
@@ -145,6 +167,13 @@ export async function createFilm(canvas, config, onLoss) {
     camera.aspect = w / h;
     optics.resize();
   }
+  // Posição em metros. O raio de 0,525 m converte a distância em radianos.
+  function positionTruck(x) {
+    truck.position.x = x;
+    for (const wheel of wheels)
+      wheel.rotation.z = -x / motion.truck.wheelRadius;
+  }
+
   function frame(now) {
     const elapsed = now - previous;
     clock += Math.min(0.05, elapsed * 0.001);
@@ -156,67 +185,71 @@ export async function createFilm(canvas, config, onLoss) {
       slowFrames = 0;
       resize();
     }
-    const x = 78 * T.MathUtils.smoothstep(t, 0.195, 0.642);
-    truck.position.x = x;
-    for (const wheel of wheels) wheel.rotation.z = -x / 0.525;
-    process(t, clock, drain);
-    const i = Math.max(0, keys.findIndex((row) => row[0] > t) - 1);
-    const j = t === 1 ? keys.length - 2 : i;
-    const local = (t - keys[j][0]) / (keys[j + 1][0] - keys[j][0]);
-
-    for (let axis = 0; axis < 3; axis++) {
-      camera.position.setComponent(axis, sample(j, local, 1, axis));
-      focus.setComponent(axis, sample(j, local, 2, axis));
-    }
+    if (position > 0.35 && !railRequested) loadRail();
+    // Em rede lenta, aguarda os GLBs com a moega inteira no enquadramento.
+    const t = updateRail ? position : Math.min(position, unload.landed);
+    const v = T.MathUtils.clamp((t - entry) / (1 - entry), 0, 1);
+    plant.visible = !!updateRail && t >= entry;
+    road.visible = !plant.visible;
+    const { distance: routeLength, start, arrival } = motion.truck;
+    const x = routeLength * T.MathUtils.smoothstep(t, start, arrival);
     const portrait = 1 - T.MathUtils.smoothstep(camera.aspect, 0.56, 1.41);
-    if (portrait) {
-      const opening = 1 - T.MathUtils.smoothstep(t, 0, 0.14);
-      const wide = 1 - T.MathUtils.smoothstep(t, 0.61, 0.78);
-      mobileEye.copy(camera.position);
-      mobileEye.x += opening * 9;
-      mobileEye.z += wide * (4 - opening * 5);
-      mobileEye.y += opening * 2;
-      camera.position.lerp(mobileEye, portrait);
-      focus.x +=
-        portrait * (opening * 5 + T.MathUtils.smoothstep(t, 0.835, 1) * 0.52);
-      focus.y -= portrait * (wide * 1.32 + 0.29);
-    }
-    camera.fov = sample(j, local, 3) + portrait * 23;
-    // Lente um pouco mais longa no acompanhamento lateral. A distância
-    // compensa o ângulo de visão e mantém o enquadramento na mesma escala.
-    const tracking =
-      T.MathUtils.smoothstep(t, 0.204, 0.318) *
-      (1 - T.MathUtils.smoothstep(t, 0.35, 0.494));
-    const factor = 1 + 0.088 * tracking * (1 - 0.7 * portrait);
-    camera.position.sub(focus).multiplyScalar(factor).add(focus);
-    camera.fov =
-      (360 / Math.PI) *
-      Math.atan(Math.tan((camera.fov * Math.PI) / 360) / factor);
-    // O enquadramento desce da superfície até a válvula de saída.
-    if (drain > 0) {
-      const pull = T.MathUtils.smoothstep(drain, 0, 0.38);
-      const follow = T.MathUtils.smoothstep(drain, 0.29, 0.785);
-      camera.position.lerp(
-        mobileEye.set(-14, 2.96, 0.13 + portrait * 0.88),
-        pull,
-      );
-      camera.position.y -= 2.22 * follow;
-      focus.lerp(mobileEye.set(-14, 2.07, -3.42), pull);
-      focus.y -= 1.16 * follow;
-      focus.y += portrait * 0.49 * pull;
-      camera.fov = T.MathUtils.lerp(camera.fov, 47 + portrait * 14, pull);
+    if (road.visible) {
+      positionTruck(x);
+      process(t, clock);
+      camera.fov = frameAt(keys, t, camera.position, focus) + portrait * 23;
+      if (portrait) {
+        const opening = 1 - T.MathUtils.smoothstep(t, 0, 0.14);
+        const wide = 1 - T.MathUtils.smoothstep(t, 0.61, 0.78);
+        mobileEye.copy(camera.position);
+        mobileEye.x += opening * 9;
+        mobileEye.z += wide * (4 - opening * 5);
+        mobileEye.y += opening * 2;
+        camera.position.lerp(mobileEye, portrait);
+        focus.x += portrait * opening * 5;
+        focus.y -=
+          portrait *
+          (wide * 1.32 + 0.29 * (1 - T.MathUtils.smoothstep(t, 0.74, entry)));
+      }
+
+      // Lente um pouco mais longa no acompanhamento lateral. A distância
+      // compensa o ângulo de visão e mantém o enquadramento na mesma escala.
+      const tracking =
+        T.MathUtils.smoothstep(t, 0.204, 0.318) *
+        (1 - T.MathUtils.smoothstep(t, 0.35, 0.494));
+      const factor = 1 + 0.088 * tracking * (1 - 0.7 * portrait);
+      camera.position.sub(focus).multiplyScalar(factor).add(focus);
+      camera.fov =
+        (360 / Math.PI) *
+        Math.atan(Math.tan((camera.fov * Math.PI) / 360) / factor);
+      const close = T.MathUtils.smoothstep(t, 0.645, 0.792);
+      const drift =
+        (1 - 0.75 * close) * (1 - T.MathUtils.smoothstep(t, 0.79, entry));
+      camera.position.x += x + drift * 0.084 * Math.sin(clock * 0.46);
+      camera.position.y +=
+        drift *
+        (0.032 * Math.sin(clock * 0.51) + 0.009 * Math.cos(clock * 1.31));
+      camera.position.z += drift * 0.046 * Math.sin(clock * 0.31 + 0.48);
+      focus.y += drift * 0.016 * Math.sin(clock * 0.51 - 0.37);
+      focus.x += x;
+    } else {
+      const path = railProgress > 0 ? railway : drain > 0 ? transfer : inside;
+      camera.fov =
+        frameAt(path, railProgress || drain || v, camera.position, focus) +
+        portrait * (23 - T.MathUtils.smoothstep(v, 0, 0.05));
+      // A composição só parte depois que o bocal sai do vagão.
+      const travel =
+        motion.rail.distance *
+        Math.pow(Math.max(0, (railProgress - 0.05) / 0.95), 1.65);
+      camera.position.x += travel;
+      focus.x += travel;
+      updatePlant(v, drain, clock, focus);
+      updateRail(travel);
     }
     camera.updateProjectionMatrix();
-    const close = T.MathUtils.smoothstep(t, 0.645, 0.792);
-    const drift = 1 - 0.75 * close;
-    camera.position.x += x + drift * 0.084 * Math.sin(clock * 0.46);
-    camera.position.y +=
-      drift * (0.032 * Math.sin(clock * 0.51) + 0.009 * Math.cos(clock * 1.31));
-    camera.position.z += drift * 0.046 * Math.sin(clock * 0.31 + 0.48);
-    focus.y += drift * 0.016 * Math.sin(clock * 0.51 - 0.37);
-    focus.x += x;
     camera.lookAt(focus);
-    world(camera, t, x, clock);
+    grate(plant.visible, v);
+    world(camera, t, plant.visible ? focus.x : x, clock, plant.visible);
     // Plano focal independente do enquadramento. Segue a cabine no
     // deslocamento e volta à moega antes do detalhe da descarga.
     const driving =
@@ -228,7 +261,7 @@ export async function createFilm(canvas, config, onLoss) {
       .set(x + 5.9, 2.211, 0.92)
       .lerp(focus, 1 - 0.68 * opening - 0.85 * driving);
     const distance = axisOfLens.dot(subject.sub(camera.position));
-    optics.render(scene, distance, t, drain, clock);
+    optics.render(scene, distance, t, 0, clock);
   }
   const resizer = new ResizeObserver(resize);
   resizer.observe(canvas);
@@ -255,8 +288,10 @@ export async function createFilm(canvas, config, onLoss) {
   resize();
   frame(performance.now());
   playback();
-  return (position, progress = 0) => {
+  // Recebe os três progressos de hero.js. A renderização acontece em frame().
+  return (nextPosition, progress = 0, journey = 0) => {
+    railProgress = journey;
     drain = progress;
-    t = position;
+    position = nextPosition;
   };
 }

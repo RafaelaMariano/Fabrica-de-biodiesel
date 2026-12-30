@@ -1,3 +1,5 @@
+import * as T from "three";
+
 // Silo metálico com costuras, escada e cobertura cônica.
 export function industry({
   group,
@@ -265,51 +267,127 @@ export function industry({
   gantry(76, 8, -5.95, 34);
   for (const h of [2, 2.7, 6, 6.6])
     rod(plant, metal, [55, h, -6.5], [98, h, -6.5], 0.185);
-  // Conduíte desde a grade de recebimento até a câmara.
-  tube(
-    plant,
-    enamel,
-    [
-      [69, 0.05, -2],
-      [69, 0.56, -3],
-      [68, 1, -4.7],
-      [65.9, 1, -5],
-      [65.6, 5.6, -5],
-      [65.32, 6, -5],
-      [64, 6, -5],
-      [64, 5.3, -5],
-    ],
-    0.23,
-  );
-  for (const h of [0.57, 5.32]) {
-    cylinder(plant, dark, 64, h, -5, 1.44, 0.49, 1.44, 56);
-    for (const dy of [-0.21, 0.21])
-      cylinder(plant, chrome, 64, h + dy, -5, 1.53, 0.075, 1.53, 56);
-    for (let i = 0; i < 28; i++)
-      cylinder(
+  // Galpões independentes sobre os mesmos eixos de doca. As peças ficam
+  // dentro do recuo original da via e não criam novos pivôs no GLB.
+  const roofPaint = new T.MeshStandardMaterial({
+    name: "Cobertura petróleo",
+    color: 0x006466,
+    metalness: 0.29,
+    roughness: 0.52,
+  });
+  const seam = new T.MeshStandardMaterial({
+    name: "Costura da cobertura",
+    color: 0x164348,
+    metalness: 0.16,
+    roughness: 0.79,
+  });
+  const panel = new T.MeshStandardMaterial({
+    name: "Chapa pré-pintada",
+    color: 0x185356,
+    metalness: 0.31,
+    roughness: 0.54,
+  });
+  const radius = 6.06,
+    centerY = 4.05;
+  const crown = (u) => centerY + Math.sqrt(radius * radius - u * u);
+  // Extrusão de um arco circular, incluindo a espessura do beiral.
+  function vault(material, halfWidth, base, depth, offset = 0) {
+    const arc = new T.Shape();
+    const height = (u) => crown(u) + offset;
+    arc.moveTo(-halfWidth, height(-halfWidth));
+    for (let i = 1; i <= 48; i++) {
+      const u = halfWidth * (i / 24 - 1);
+      arc.lineTo(u, height(u));
+    }
+    if (base === null) {
+      for (let i = 48; i >= 0; i--) {
+        const u = halfWidth * (i / 24 - 1);
+        arc.lineTo(u, height(u) - 0.145);
+      }
+    } else {
+      arc.lineTo(halfWidth, base);
+      arc.lineTo(-halfWidth, base);
+    }
+    arc.closePath();
+    return new T.Mesh(
+      new T.ExtrudeGeometry(arc, { depth, bevelEnabled: false }),
+      material,
+    );
+  }
+  const shell = vault(roofPaint, 5.46, null, 4.79);
+  const facade = vault(panel, 5.32, 0.05, 4.43, -0.175);
+  const fascia = vault(seam, 5.46, null, 0.09, 0.018);
+  for (const x of [86, 97, 108]) {
+    for (const [piece, z] of [
+      [facade, -8.535],
+      [shell, -8.715],
+      [fascia, -4.005],
+    ]) {
+      // batch aplica a matriz diretamente nos vértices de cada peça.
+      const part = new T.Mesh(piece.geometry.clone(), piece.material);
+      part.position.set(x, 0, z);
+      plant.add(part);
+    }
+    // Juntas longitudinais da telha e montantes da fachada.
+    for (let j = -13; j <= 13; j++) {
+      const u = j * 0.394;
+      box(plant, seam, x + u, crown(u), -6.32, 0.032, 0.063, 4.73);
+      box(
+        plant,
+        roofPaint,
+        x + u,
+        (crown(u) + 5.16) / 2,
+        -4.091,
+        0.038,
+        crown(u) - 5.59,
+        0.046,
+      );
+    }
+    for (const side of [-1, 1]) {
+      box(plant, footing, x + side * 4.18, 0.38, -4.091, 2.31, 0.8, 0.125);
+      box(plant, seam, x + side * 5.37, 6.56, -6.32, 0.201, 0.224, 4.76);
+      rod(
         plant,
         metal,
-        64 + 1.439 * Math.cos(i * 0.2244),
-        h + 0.263,
-        -5 + 1.439 * Math.sin(i * 0.2244),
-        0.038,
-        0.052,
-        0.038,
-        6,
+        [x + side * 5.19, 0.14, -4.001],
+        [x + side * 5.19, 6.68, -4.001],
+        0.063,
       );
-  }
-  cylinder(plant, metal, 64, 0.24, -5, 0.67, 0.48, 1.07);
-  for (const dx of [-1.34, 1.34])
-    rod(plant, chrome, [64 + dx, 0.82, -5], [64 + dx, 5.1, -5], 0.08);
-  cylinder(plant, chrome, 64, 4.93, -5, 0.32, 0.46);
-  for (const x of [86, 97, 108]) {
-    box(plant, zinc, x, 4, -6.32, 10.9, 8, 4.43);
-    box(plant, pearl, x, 8, -6.32, 11, 0.28, 4.81);
-    for (let i = 0; i < 7; i++)
-      box(plant, glass, x - 4.5 + i * 1.5, 6.7, -4.09, 1.31, 1.38, 0.08);
-    box(plant, enamel, x, 2.46, -4.08, 6, 4.92, 0.08);
+      box(plant, seam, x + side * 3.076, 2.53, -4.016, 0.183, 5.06, 0.16);
+      for (const j of [0, 1, 2, 3])
+        box(
+          plant,
+          dark,
+          x + side * 4.134,
+          4.12 + 0.132 * j,
+          -4.041,
+          1.383,
+          0.076,
+          0.117,
+        );
+    }
+    // Venezianas altas no oitão, com requadro e lâminas horizontais.
+    box(plant, seam, x, 7.78, -4.03, 4.32, 1.116, 0.107);
+    for (let i = 0; i < 6; i++)
+      box(
+        plant,
+        panel,
+        x,
+        7.34 + 0.168 * i,
+        -3.961,
+        4.16,
+        0.107,
+        0.064,
+      ).rotation.x = 0.32;
+    for (const dx of [-1.38, 0, 1.38])
+      box(plant, seam, x + dx, 7.78, -3.936, 0.059, 1.136, 0.064);
+    box(plant, dark, x, 5.828, -4.056, 9.78, 1.048, 0.097);
+    for (let i = -4; i <= 4; i++)
+      box(plant, glass, x + i * 1.076, 5.828, -3.996, 1.01, 0.858, 0.047);
+    box(plant, roofPaint, x, 5.068, -3.983, 6.72, 0.156, 0.316);
+    box(plant, seam, x, 2.46, -4.08, 6, 4.92, 0.08);
     for (let i = 0; i < 16; i++)
-      box(plant, metal, x, i * 0.3, -4, 6, 0.055, 0.07);
+      box(plant, panel, x, 0.151 + i * 0.3, -4.012, 5.966, 0.278, 0.078);
   }
   batch(plant);
   return plant;

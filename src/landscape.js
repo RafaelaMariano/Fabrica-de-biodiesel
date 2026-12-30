@@ -1,3 +1,4 @@
+import { soybean, leafMaterial } from "./soy";
 import { sunlight } from "./surfaces";
 import * as T from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
@@ -88,7 +89,7 @@ export function landscape(scene, renderer, maps) {
       mat.map = repeat("diff");
       mat.roughnessMap = mat.aoMap = repeat("arm");
       mat.normalMap = repeat("nor_gl");
-      mat.normalScale.setScalar(kind === "road" ? 0.74 : 0.46);
+      mat.normalScale.setScalar(kind === "road" ? 0.85 : 0.56);
       if (kind === "road") {
         mat.onBeforeCompile = (shader) => {
           shader.fragmentShader = shader.fragmentShader.replace(
@@ -113,7 +114,7 @@ export function landscape(scene, renderer, maps) {
     plane.receiveShadow = true;
     scene.add(plane);
   }
-  surface(340, 320, 0x4f5628, 40, -0.12, 0);
+  surface(340, 320, 0x77623c, 40, -0.12, 0, "soil");
   surface(260, 9.3, 0xe3b484, 40, -0.04, 0, "soil");
   surface(260, 7.6, 0xd5d1c8, 40, 0, 0, "road");
   surface(86, 19, 0xd4cec4, 85, -0.015, -6, "yard");
@@ -202,97 +203,14 @@ export function landscape(scene, renderer, maps) {
     }
   }
 
-  // Folhas curvas em trifólios, com vento calculado no vértice.
-  const leaves = [];
-  for (let k = 0; k < 15; k++) {
-    const a = k * 2.396,
-      r = 0.138 + random() * 0.128,
-      h = 0.19 + k * 0.037;
-    const leaf = new T.BufferGeometry();
-    const l = r + 0.1,
-      peak = random() * 0.135;
-    const coords = [],
-      uv = [],
-      indices = [];
-    // Nervura arqueada, laterais caídas e ponta torcida.
-    const steps = 5;
-    for (let i = 0; i <= steps; i++) {
-      const u = i / steps,
-        arch = Math.sin(u * Math.PI);
-      const width = 0.087 * Math.pow(arch, 0.72) * (1.12 - 0.34 * u) + 0.0001;
-      for (let j = -1; j <= 1; j++) {
-        const y =
-          0.099 * arch +
-          (peak - 0.055) * u -
-          0.027 * j * j * arch +
-          0.025 * j * arch * Math.cos(a + u * 3);
-        coords.push(u * l, y, width * j + 0.021 * arch * Math.cos(a));
-        uv.push(u, 0.5 + width * j * 5.49);
-      }
-      if (i)
-        for (let j = 0; j < 2; j++) {
-          const n = (i - 1) * 3 + j;
-          indices.push(n, n + 1, n + 3, n + 3, n + 1, n + 4);
-        }
-    }
-    leaf.setAttribute("position", new T.Float32BufferAttribute(coords, 3));
-    leaf.setAttribute("uv", new T.Float32BufferAttribute(uv, 2));
-    leaf.setIndex(indices);
-    leaf.rotateX(0.49 * Math.sin(k * 5.17));
-    leaf.rotateY(a);
-    leaf.translate(0, h, 0);
-    leaf.computeVertexNormals();
-    leaves.push(leaf);
-  }
-  const greenery = new T.MeshStandardMaterial({
-    side: T.DoubleSide,
-    roughness: 0.81,
-    normalMap: maps["wear-normal"],
-    normalScale: new T.Vector2(0.3, 0.3),
-  });
-  greenery.onBeforeCompile = (shader) => {
-    shader.uniforms.breeze = wind;
-    shader.vertexShader =
-      "uniform float breeze; varying float leafLight;\n" +
-      shader.vertexShader.replace(
-        "#include <begin_vertex>",
-        `
-    vec3 transformed=position;
-    vec3 base=instanceMatrix[3].xyz;
-    leafLight=position.y*position.y*(1.39+.39*sin(base.x*.47+base.z*.91)+.15*cos(base.x*3.2));
-    float phase=base.x*2.93+base.z*5.728;
-    transformed.y+=uv.x*(.036*sin(phase+position.y*29.)+.016*sin(base.x+breeze*1.5+4.*uv.x));
-    transformed.xz*=1.+.072*cos(phase+uv.x*1.6);
-    transformed.z+=.04*position.y*sin(instanceMatrix[3].z+1.5*breeze);
-    transformed.x+=.095*position.y*sin(instanceMatrix[3].x*.83+instanceMatrix[3].z+breeze);
-  `,
-      );
-    shader.fragmentShader =
-      "varying float leafLight;\n" +
-      shader.fragmentShader.replace(
-        "#include <color_fragment>",
-        `
-    #include <color_fragment>
-    vec2 leaf=vNormalMapUv;
-    float vein=1.-smoothstep(.0,.016+fwidth(leaf.y),abs(leaf.y-.5));
-    diffuseColor.rgb*=vec3(leafLight,leafLight+.085,leafLight+.24)*(1.+.29*vein);
-    float veins=pow(.5+.5*cos(42.*(leaf.x-.48*abs(leaf.y-.5)+.081*leaf.x*leaf.x)),6.);
-    diffuseColor.rgb*=1.-.205*smoothstep(.275,.49,abs(leaf.y-.5));
-    float mottling=texture2D(normalMap,leaf*.35).r;
-    diffuseColor.rgb*=.738+.175*veins+.384*mottling;
-    diffuseColor.rgb*=mix(vec3(.78,.96,.84),vec3(1.16,1.01,.75),leafLight);
-  `,
-      );
-    shader.fragmentShader = shader.fragmentShader.replace(
-      "#include <opaque_fragment>",
-      `
-      // Espalhamento da luz quente nas folhas mais altas.
-      vec3 sun=mat3(viewMatrix)*normalize(vec3(-.74,.18,-.67));
-      float rim=pow(max(dot(-normalize(vViewPosition),sun),0.),3.);
-      outgoingLight+=diffuseColor.rgb*vec3(1.26,.87,.22)*(.18+.87*rim)*max(0.,-dot(normal,sun))*leafLight;
-      #include <opaque_fragment>`,
-    );
-  };
+  // Conserva a ordem das amostras da paisagem original.
+  for (let i = 0; i < 30; i++) random();
+  // As plantas de um mesmo tipo compartilham geometria e material.
+  const variants = Array.from({ length: 4 }, (_, i) =>
+    [0, 1, 2].map((lod) => soybean(i, lod)),
+  );
+  const greenery = leafMaterial(maps, wind);
+  const greens = [0x719644, 0x598034, 0x9caf47, 0x376637, 0x819940];
   const dummy = new T.Object3D();
   function place(mesh, index, x, y, z, sx, sy, sz, color) {
     dummy.position.set(x, y, z);
@@ -303,35 +221,38 @@ export function landscape(scene, renderer, maps) {
     mesh.setColorAt(index, new T.Color(color));
   }
   const palette = [0x647933, 0x516622, 0x788b32, 0x385625, 0x8d9a34];
-  const soy = mergeGeometries(leaves);
-  const farSoy = mergeGeometries(leaves.slice(-4));
+  const farSoy = variants[2][2];
   const plots = [];
   for (const sign of [-1, 1]) {
     for (let start = -54; start < 142; start += 14) {
       if (sign === -1 && ((start < 10 && start > -30) || start > 32)) continue;
-      const field = new T.InstancedMesh(soy, greenery, 28 * 12);
-      for (let j = 0; j < field.count; j++) {
-        const row = Math.floor(j / 28),
-          size = 0.86 + random() * 0.55 + 0.1 * Math.sin(start + j * 0.21);
-        place(
-          field,
-          j,
-          start + (j % 28) * 0.5 + random() * 0.16,
-          -0.248 + 0.038 * Math.sin(j * 1.582 + start),
-          sign *
-            (4.74 +
-              row * 0.64 +
-              random() * 0.153 +
-              0.07 * Math.sin((start + (j % 28) * 0.5) * 0.708 + row * 0.34)),
-          size,
-          size,
-          size,
-          palette[Math.floor(random() * 5)],
-        );
+      for (let v = 0; v < 4; v++) {
+        const shapes = variants[v],
+          field = new T.InstancedMesh(shapes[1], greenery, 84);
+        for (let j = 0; j < field.count; j++) {
+          const cell = 4 * j + ((v + Math.floor(j / 7)) % 4),
+            row = Math.floor(cell / 28),
+            size = 0.86 + random() * 0.55 + 0.1 * Math.sin(start + j * 0.21);
+          place(
+            field,
+            j,
+            start + (cell % 28) * 0.5 + random() * 0.32,
+            -0.161 + 0.023 * Math.sin(j * 1.582 + start),
+            sign *
+              (4.74 +
+                row * 0.64 +
+                random() * 0.256 +
+                0.07 * Math.sin((start + (j % 28) * 0.5) * 0.708 + row * 0.34)),
+            size * 1.08,
+            size * (0.87 + 0.085 * Math.sin(cell * 7.3)),
+            size * 1.08,
+            greens[Math.floor(random() * 5)],
+          );
+        }
+        field.receiveShadow = true;
+        scene.add(field);
+        plots.push({ field, shapes, z: sign * 8.6, center: start + 7 });
       }
-      field.receiveShadow = true;
-      scene.add(field);
-      plots.push({ field, center: start + 7 });
     }
     const furrow = new T.CylinderGeometry(0.455, 0.455, 220, 7, 76).rotateZ(
       Math.PI / 2,
@@ -362,6 +283,8 @@ export function landscape(scene, renderer, maps) {
         float clearYard=1.-smoothstep(13.,16.,abs(fieldPoint.x+2.));
         transformed.y-=clearYard*(1.-smoothstep(13.,15.,abs(row)));
         transformed.y+=.103*sin(position.x*1.17+row*17.)+.059*sin(position.x*1.97-row*.67);
+        transformed.z+=.15*sin(position.x*.53+row*.32)+.07*cos(position.x*1.28+row);
+        transformed.y+=.08*sin(position.x*4.52+row*7.92);
       `,
       );
       shader.fragmentShader = shader.fragmentShader.replace(
@@ -369,6 +292,8 @@ export function landscape(scene, renderer, maps) {
         `
         #include <color_fragment>
         float grain=texture2D(normalMap,vNormalMapUv).r;
+        float leaf=texture2D(normalMap,vNormalMapUv*2.25).g;
+        diffuseColor.rgb*=mix(vec3(.47,.59,.3),vec3(1.22,1.35,.84),smoothstep(.36,.67,leaf));
         float plot=texture2D(normalMap,vNormalMapUv*.074).g;
         diffuseColor.rgb*=clamp(.65+(grain-.5)*2.1+(plot-.5)*1.43,.19,1.52);
       `,
@@ -400,11 +325,7 @@ export function landscape(scene, renderer, maps) {
       // Pontas de folhas acima das fileiras longas. Série independente
       // para conservar as posições já definidas para as árvores.
       const rng = randomStream(366);
-      const tufts = new T.InstancedMesh(
-        mergeGeometries(leaves.slice(-3)),
-        greenery,
-        4580,
-      );
+      const tufts = new T.InstancedMesh(variants[0][2], greenery, 4580);
       for (let j = 0; j < tufts.count; j++) {
         const size = 0.75 + rng() * 0.57;
         dummy.position.set(
@@ -423,21 +344,41 @@ export function landscape(scene, renderer, maps) {
       scene.add(tufts);
     }
     if (sign === 1) {
-      const front = new T.InstancedMesh(farSoy, greenery, 2500);
-      for (let i = 0; i < front.count; i++)
-        place(
-          front,
-          i,
-          random() * 132 - 19,
-          -0.28,
-          12 + random() * 5.8,
-          1.54,
-          1.25,
-          1.54,
-          palette[i % 5],
-        );
-      scene.add(front);
+      for (let n = 0; n < 25; n++) {
+        const shapes = variants[n % 4],
+          front = new T.InstancedMesh(shapes[1], greenery, 100);
+        for (let i = 0; i < front.count; i++)
+          place(
+            front,
+            i,
+            (n + random()) * 5.28 - 19,
+            -0.16,
+            12 + random() * 5.8,
+            1.54,
+            1.01 + 0.25 * Math.sin(i * 4.2),
+            1.54,
+            greens[i % 5],
+          );
+        scene.add(front);
+        plots.push({ field: front, shapes, center: n * 5.28 - 16.36, z: 15 });
+      }
     }
+  }
+  // Folhas sobre as fileiras que ficam perto da lente nas tomadas altas.
+  const border = randomStream(1729);
+  for (let n = 0; n < 23; n++) {
+    const field = new T.InstancedMesh(variants[n % 4][2], greenery, 400);
+    for (let i = 0; i < field.count; i++) {
+      dummy.position.set(n * 7 - 11 + border() * 7, -0.12, 17 + border() * 13);
+      dummy.rotation.y = border() * 6.28;
+      dummy.scale.set(1.57, 0.79 + border() * 0.45, 1.57);
+      dummy.updateMatrix();
+      field.setMatrixAt(i, dummy.matrix);
+      field.setColorAt(i, new T.Color(greens[Math.floor(border() * 5)]));
+    }
+    field.receiveShadow = true;
+    scene.add(field);
+    plots.push({ field, center: n * 7 - 7.5, z: 23.5 });
   }
   // Quebra-ventos ao longe.
   const { map, geometry: crown } = canopy();
@@ -520,13 +461,13 @@ export function landscape(scene, renderer, maps) {
     );
     for (let k = 0; k < 15; k++) {
       const theta = random() * 6.283,
-        r = Math.sqrt(random()) * height * 0.316 * width;
-      const size = (0.481 + random() * 0.781) * height * 0.197;
+        r = Math.sqrt(random()) * height * 0.37 * width;
+      const size = (0.481 + random() * 0.781) * height * 0.217;
       place(
         trees,
         15 * i + k,
         x + r * Math.cos(theta),
-        height * (0.536 + random() * 0.421) - r * 0.37,
+        height * (0.492 + random() * 0.467) - r * 0.37,
         z + Math.sin(theta) * r,
         size * width,
         size * (0.79 + random() * 0.53),
@@ -541,15 +482,25 @@ export function landscape(scene, renderer, maps) {
     const base = i % 2 ? -1 : 1;
     const x = verge() * 221 - 68,
       z = base * (64 + verge() * 17);
-    const h = 0.741 + verge() * 2.63 + 0.81 * Math.sin(0.31 * x + 1.76);
+    const h =
+      0.741 +
+      verge() * 2.63 +
+      1.04 * Math.sin(0.31 * x + 1.76) +
+      0.42 * Math.sin(x * 1.615);
     place(forest, i, x, h * 0.71, z, h * 0.694, h, h * 0.735, 0x344629);
   }
   scene.add(trees, trunks, forest);
-  return (camera, t, x, clock) => {
-    for (const { field, center } of plots) {
-      const distance = Math.abs(camera.position.x - center);
-      field.visible = distance < 65;
-      field.geometry = distance < 27 ? soy : farSoy;
+  return (camera, t, x, clock, insidePlant) => {
+    // Distância horizontal em metros. Os lotes sem shapes já usam detalhe fixo.
+    for (const { field, center, z, shapes } of plots) {
+      const distance = Math.hypot(
+        camera.position.x - center,
+        camera.position.z - z,
+      );
+      // Na visita interna, a última fileira daria embaixo do piso do galpão.
+      field.visible = distance < 65 && !(insidePlant && z < 0 && center > 34);
+      if (shapes)
+        field.geometry = shapes[distance < 12 ? 0 : distance < 26 ? 1 : 2];
     }
     light(camera, t, x);
     wind.value = clock * 1.35 + t * 100;

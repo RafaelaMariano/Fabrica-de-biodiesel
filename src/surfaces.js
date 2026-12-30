@@ -1,9 +1,10 @@
+import {finishes} from "./scene-config"
 import * as T from "three";
 
 export async function textures(base) {
   const loader = new T.TextureLoader();
   const names = [
-    "sunset-log",
+    "soy","soy-normal", "sunset-log",
     "wear-normal",
     "wear-orm",
     "asphalt_diff",
@@ -16,29 +17,13 @@ export async function textures(base) {
       const map = await loader.loadAsync(base + name + ".webp");
       map.wrapS = map.wrapT = T.RepeatWrapping;
       map.anisotropy = 4;
-      if (name === "asphalt_diff") map.colorSpace = T.SRGBColorSpace;
+      if (name === "soy" || name === "asphalt_diff") map.colorSpace = T.SRGBColorSpace;
       result[name] = map;
     }),
   );
   return result;
 }
 
-// Cor base, metal exposto, rugosidade máxima e intensidade do microrrelevo.
-const finishes = {
-  Concreto: [0xa19b90, 0, 0.985, 1.07],
-  Marfim: [0xeeeae1, 0.04, 0.322, 0.048],
-  "Para-brisa": [0x08212a, 0, 0.145, 0.013],
-  Vidro: [0x13252b, 0.24, 0.17, 0.04],
-  Petróleo: [0x086966, 0.076, 0.559, 0.145],
-  Nervuras: [0x176360, 0.12, 0.705, 0.163],
-  Pneu: [0x191c1f, 0.0, 1, 0.47],
-  Chassi: [0x303439, 0.58, 0.68, 0.46],
-  Grade: [0x0f1519, 0.085, 0.764, 0.235],
-  Alumínio: [0xbfc1bd, 0.93, 0.51, 0.28],
-  Cromado: [0xd2d4d0, 1, 0.26, 0.085],
-  Zinco: [0xb3b9b8, 0.815, 0.69, 0.38],
-  Segurança: [0xdb9839, 0.25, 0.62, 0.4],
-};
 export function finishModels(scene, maps) {
   const cache = new Map();
   scene.traverse((mesh) => {
@@ -263,9 +248,9 @@ export function sunlight(scene, renderer, texture) {
      vec3 hdr=(exp2(texture2D(panorama,uv).rgb*12.)-1.)*.0625;
      // Limita a energia solar no PMREM, pois há uma fonte direcional separada.
      float radius=length(d-normalize(vec3(-.74,.16,-.67)));
-     vec3 sky=min(hdr,vec3(52.))*vec3(.202,.126,.099);
+     vec3 sky=min(hdr,vec3(52.))*vec3(.193,.121,.092);
      sky=mix(sky,sky*vec3(.51,.82,1.535),smoothstep(.11,.305,d.y));
-     sky/=1.+sky*.245;
+     sky/=1.+sky*.19;
      vec3 sun=vec3(1.,.542,.213)*(.073/(.037+radius*radius*21.)+14.*(1.-smoothstep(.0058,.0089,radius)));
      sky=mix(vec3(.925,.46,.207),sky,smoothstep(-.03,.16,d.y));
      vec3 ground=mix(vec3(.036,.045,.034),vec3(.143,.135,.105),smoothstep(-.8,0.,d.y));
@@ -284,8 +269,8 @@ export function sunlight(scene, renderer, texture) {
   }).texture;
   pmrem.dispose();
   scene.environmentIntensity = 0.98;
-  scene.fog = new T.FogExp2(0xdba367, 0.0057);
-  const key = new T.DirectionalLight(0xffcf89, 4.5);
+  scene.fog = new T.FogExp2(0xe0b68c, 0.0065);
+  const key = new T.DirectionalLight(0xffd598, 4.5);
   key.castShadow = true;
   key.shadow.mapSize.setScalar(innerWidth < 800 ? 1024 : 2048);
   Object.assign(key.shadow.camera, {
@@ -300,7 +285,7 @@ export function sunlight(scene, renderer, texture) {
   key.shadow.bias = -0.00013;
   key.shadow.radius = 2.55;
   key.shadow.camera.updateProjectionMatrix();
-  const fill = new T.DirectionalLight(0xbcdffa, 0.844);
+  const fill = new T.DirectionalLight(0xd1eaff, 1.02);
   fill.position.set(4, 6, 7);
   const edge = new T.DirectionalLight(0xffdfbc, 1.45);
   edge.position.set(9, 4, -4);

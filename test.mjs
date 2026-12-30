@@ -71,6 +71,78 @@ try {
         );
         await page.waitForTimeout(420);
       }
+      // Avanço e retorno pelo trecho ferroviário no mesmo canvas.
+      const arrival = config.screens * config.shots.at(-1)[0];
+      const transfer = arrival + config.factoryScreens;
+      const end = transfer + config.drainScreens;
+      async function inspectStages(stages) {
+        for (const [phase, a, b, key] of stages) {
+          const start = phase === "factory" ? arrival : transfer;
+          const duration =
+            phase === "factory" ? config.factoryScreens : config.drainScreens;
+          await page.evaluate(
+            (y) => scrollTo(0, y),
+            height * (start + (duration * (a + b)) / 2),
+          );
+          await page.waitForSelector('[data-stage="' + key + '"]', {
+            state: "visible",
+          });
+        }
+      }
+      await inspectStages(config.stages);
+      assert.ok(models.has("galpao.glb"));
+      for (const progress of [0.43, 0.61, 0.78, 0.99, 0.61, 0.42, 0]) {
+        await page.evaluate(
+          (y) => scrollTo(0, y),
+          (end + config.railScreens * progress) * height,
+        );
+        await page.waitForSelector('canvas[data-rail="ready"]', {
+          timeout: 25000,
+        });
+        await page.waitForFunction(
+          (visible) =>
+            (getComputedStyle(document.querySelector(".rail-story"))
+              .visibility ===
+              "visible") ===
+            visible,
+          progress > 0.61,
+        );
+        await page.waitForTimeout(550);
+      }
+      assert.ok(models.has("ferrovia.glb"));
+      await inspectStages(config.stages.slice().reverse());
+      const map = page.locator(".site-map");
+      await page.locator("#complexo").evaluate((el) => el.scrollIntoView());
+      await map.waitFor({ state: "visible", timeout: 25000 });
+      await map.locator(".pins button").first().click();
+      assert.equal(await map.locator("strong").innerText(), "Tanques");
+      await map.locator("canvas").press("ArrowRight");
+      await map.locator('[data-action="in"]').click();
+      await map.locator('[data-action="reset"]').click();
+      assert.equal(await map.locator("strong").innerText(), "Vista geral");
+      for (const [p, title] of [
+        [0.2, "Silos"],
+        [0.44, "Corte ilustrativo"],
+        [0.665, "Edificações"],
+        [0.75, "Tanques"],
+        [0.89, "Galpões"],
+        [1, "Vista geral"],
+        [0.43, "Corte ilustrativo"],
+        [0, "Vista geral"],
+      ]) {
+        await page.locator(".visit").evaluate((element, p) => {
+          const box = element.getBoundingClientRect();
+          scrollTo(0, scrollY + box.top + (box.height - innerHeight) * p);
+        }, p);
+        await page.waitForFunction(
+          (title) =>
+            document.querySelector(".tour-copy span")?.textContent === title,
+          title,
+        );
+        assert.ok(Math.abs((await map.boundingBox()).y) < 3);
+      }
+      await page.evaluate(() => scrollTo(0, 0));
+      await page.waitForTimeout(800);
       assert.ok(await page.locator("h1").isVisible());
       await page.click(".toggle");
       await page.keyboard.press("Escape");
@@ -83,6 +155,19 @@ try {
       await page.waitForTimeout(2000);
       assert.ok(
         Math.abs((await page.locator("#produtos").boundingBox()).y) < 4,
+      );
+      await page.waitForSelector("#produtos.rendered", { timeout: 15000 });
+      await page.locator(".product-controls button").last().click();
+      await page.waitForFunction(() =>
+        document
+          .querySelector(".product-controls span")
+          .textContent.startsWith("02"),
+      );
+      await page.locator(".product-controls button").first().click();
+      await page.waitForFunction(() =>
+        document
+          .querySelector(".product-controls span")
+          .textContent.startsWith("01"),
       );
     } else {
       assert.equal(
